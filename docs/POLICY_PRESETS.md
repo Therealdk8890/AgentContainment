@@ -6,12 +6,26 @@ from scratch. Existing registrations and daemon defaults do not change.
 | Preset | Allowed operation and exact logical resource |
 | --- | --- |
 | `read-only` | `read_input` on the configured input |
-| `scoped-report` | `read_input` on the input and `write_report` on a distinct configured output |
+| Draft report (`scoped-report`) | `read_input` on the input and `write_report` on a distinct configured output |
 
 Other operation/resource pairs return `DENY` without halting the agent. An
 otherwise allowed pair still goes through the existing risk policy, which can
 halt it. Invalid preset configuration raises `ValueError`; there is no
 fallback to the default policy.
+
+From the repository root after an editable install, pick a demo:
+
+```sh
+python examples/policy_preset_demo.py --preset read-only
+python examples/policy_preset_demo.py --preset scoped-report
+```
+
+Both commands use a temporary fixture, read it, and confirm a request to
+overwrite the input is denied and the input is unchanged. Only Draft report
+creates the separate temporary report. The demo removes its files on exit
+and does not use credentials or the network.
+
+In your own integration, select the policy when constructing the gateway:
 
 ```python
 from agent_containment import Action, ActionGateway, DecisionType

@@ -1,6 +1,9 @@
 """Portable starter-policy checks on the public control and execution paths."""
 
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 from agent_containment import Action, ActionGateway, DecisionType
 from agent_containment.containment import ContainmentController
@@ -79,3 +82,15 @@ class PolicyPresetTests(unittest.TestCase):
         self.assertEqual(list(second.history), [])
         self.assertIs(second.evaluate(_action("read_input", "input", risk=80)).decision, DecisionType.HALT)
         self.assertEqual(list(second.history), [])
+
+    def test_demo_both_profiles(self):
+        script = Path(__file__).resolve().parents[1] / "examples" / "policy_preset_demo.py"
+        for preset, report in (("read-only", "denied"), ("scoped-report", "allowed")):
+            with self.subTest(preset=preset):
+                result = subprocess.run(
+                    [sys.executable, str(script), "--preset", preset],
+                    capture_output=True, text=True, check=True, timeout=10,
+                )
+                self.assertIn("Read fixture: allowed", result.stdout)
+                self.assertIn(f"Write report: {report}", result.stdout)
+                self.assertIn("Overwrite input: denied; unchanged", result.stdout)
