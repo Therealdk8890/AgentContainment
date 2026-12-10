@@ -197,6 +197,12 @@ These are product-direction items, not claims that the current release provides 
 
 Cilium and Tetragon are **optional integration targets**, not dependencies of the core package.
 
+## Starter policy presets
+
+Pick [read-only or scoped-report](docs/POLICY_PRESETS.md) when wiring trusted,
+mediated tools. These opt-in rules do not change daemon defaults or configure an
+OS sandbox.
+
 ## Stateful policy
 
 Policies can reason about sequences rather than isolated actions.
