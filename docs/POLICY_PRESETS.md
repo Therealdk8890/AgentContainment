@@ -1,5 +1,6 @@
 # Starter policies for mediated tools
 
+These presets are available starting with AgentContainment 0.1.4.
 Choose a preset in the trusted controller instead of writing an action policy
 from scratch. Existing registrations and daemon defaults do not change.
 
@@ -13,7 +14,7 @@ otherwise allowed pair still goes through the existing risk policy, which can
 halt it. Invalid preset configuration raises `ValueError`; there is no
 fallback to the default policy.
 
-From the repository root after an editable install, pick a demo:
+To try the included demo, use the source checkout for the version you want to evaluate (the demo script is not installed with the wheel). From the repository root after an editable install, pick a demo:
 
 ```sh
 python examples/policy_preset_demo.py --preset read-only

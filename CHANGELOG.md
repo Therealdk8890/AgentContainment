@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.4
+
+### Added
+
+- Opt-in read-only and draft-report policies for trusted Python integrations. The presets authorize named operations on exact logical resources through the existing gateway; they do not configure an OS sandbox, change daemon defaults, or cover unmediated tool access.
+- A disposable walkthrough that verifies the input stays unchanged and only the draft-report preset writes the separate output.
+
+### Fixed
+
+- Fence the runtime without waiting for arbitrary callbacks. Fencing does not undo effects already committed.
+- Report degraded connection termination explicitly rather than presenting it as successful containment.
+
 ## 0.1.3 — 2026-10-31
 
 ### Added
