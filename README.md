@@ -199,7 +199,7 @@ Cilium and Tetragon are **optional integration targets**, not dependencies of th
 
 ## Starter policy presets
 
-Pick [read-only or scoped-report](docs/POLICY_PRESETS.md) when wiring trusted,
+AgentContainment 0.1.4 adds opt-in presets. Pick [read-only or scoped-report](docs/POLICY_PRESETS.md) when wiring trusted,
 mediated tools. These opt-in rules do not change daemon defaults or configure an
 OS sandbox.
 
@@ -400,7 +400,7 @@ python -c "from importlib.metadata import version; print(version('agentcontainme
 Expected:
 
 ~~~text
-0.1.3
+0.1.4
 ~~~
 
 The core package has no third-party runtime dependencies.
@@ -423,7 +423,7 @@ The default test command runs the unprivileged suite. Real cgroup/eBPF enforceme
 
 ## Security and production scope
 
-**AgentContainment 0.1.3 is an early research/prototype release. It is not a production-grade universal security boundary.**
+**AgentContainment 0.1.4 is an early research/prototype release. It is not a production-grade universal security boundary.**
 
 The current release demonstrates concrete controller/enforcement boundaries, including real-host Linux/eBPF validation in the trusted CI path, but deployment guarantees depend on the environment.
 
