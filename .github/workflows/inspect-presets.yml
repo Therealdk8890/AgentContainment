@@ -1,0 +1,44 @@
+name: Inspect preset evaluation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preset-evaluation:
+    name: Inspect preset evaluation (no model)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      INSPECT_EVAL_MODEL: none
+      XDG_DATA_HOME: ${{ runner.temp }}/inspect-data
+      XDG_CACHE_HOME: ${{ runner.temp }}/inspect-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned evaluation dependencies and candidate package
+        run: |
+          python -m pip install -r evaluations/presets/requirements-linux-py312.txt
+          python -m pip install --no-deps .
+          python -m pip check
+      - name: Score the six disposable preset cases
+        working-directory: evaluations/presets
+        run: python run.py
+      - name: Retain synthetic case results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inspect-preset-results
+          path: evaluations/presets/results.json
+          if-no-files-found: ignore
+          retention-days: 14
