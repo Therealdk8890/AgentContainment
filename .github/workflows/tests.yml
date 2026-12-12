@@ -137,8 +137,6 @@ jobs:
     timeout-minutes: 8
     env:
       INSPECT_EVAL_MODEL: none
-      XDG_DATA_HOME: ${{ runner.temp }}/inspect-data
-      XDG_CACHE_HOME: ${{ runner.temp }}/inspect-cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -152,6 +150,9 @@ jobs:
           python -m pip install --no-deps .
           python -m pip check
       - name: Score the six disposable preset cases
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/inspect-data
+          XDG_CACHE_HOME: ${{ runner.temp }}/inspect-cache
         working-directory: evaluations/presets
         run: python run.py
       - name: Retain synthetic case results
