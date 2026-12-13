@@ -1,9 +1,8 @@
 import pytest
 
 from agent_containment.control import ContainmentService
-from agent_containment.containment import ContainmentController
 from agent_containment.incident_state import IncidentRegistry, IncidentState
-from agent_containment.runtime import Runtime, RuntimeState
+from agent_containment.runtime import RuntimeState
 
 
 def test_restart_rebuilds_contained_runtime_from_durable_incident(tmp_path):

@@ -132,6 +132,8 @@ class UnixControlServer:
             except socket.timeout:
                 self._send(conn, {"ok": False, "error": "request_timeout"})
                 return
+            except ConnectionResetError:
+                return
 
             peer_uid, peer_pid = self._peer_credentials(conn)
             if not self._peer_allowed(peer_uid):
@@ -311,4 +313,9 @@ class UnixControlServer:
 
     @staticmethod
     def _send(conn: socket.socket, response: dict[str, Any]) -> None:
-        conn.sendall((json.dumps(response, sort_keys=True) + "\n").encode("utf-8"))
+        frame = (json.dumps(response, sort_keys=True) + "\n").encode("utf-8")
+        try:
+            conn.sendall(frame)
+        except (BrokenPipeError, ConnectionResetError, socket.timeout):
+            # A disconnected or stalled peer can no longer receive the reply.
+            return

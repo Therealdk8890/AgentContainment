@@ -303,6 +303,14 @@ def test_transport_returns_clean_timeout_for_stalled_peer(tmp_path):
         server_sock.close()
 
 
+def test_disconnected_client_does_not_raise_in_worker(tmp_path):
+    server = UnixControlServer(ContainmentService(), tmp_path / "controller.sock")
+    server_sock, client_sock = socket.socketpair()
+    client_sock.close()
+    server._serve_connection(server_sock)
+    assert server_sock.fileno() == -1
+
+
 def test_slow_local_client_does_not_block_control_requests(tmp_path, monkeypatch):
     """A stalled connection must not serialize the controller accept loop."""
     path = tmp_path / "controller.sock"

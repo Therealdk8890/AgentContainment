@@ -169,7 +169,7 @@ def test_recovery_fails_closed_when_incident_persistence_is_unavailable(tmp_path
 def test_recovered_incident_requires_explicit_runtime_after_restart(tmp_path):
     incident_path = tmp_path / "incidents.json"
     first = ContainmentService(incidents=IncidentRegistry(incident_path))
-    runtime = first.register("agent-restart-recovered")
+    first.register("agent-restart-recovered")
     first.contain("agent-restart-recovered")
     authorization = first.issue_recovery_authorization("agent-restart-recovered")
     assert first.recover("agent-restart-recovered", authorization) == 2

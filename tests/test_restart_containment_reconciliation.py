@@ -486,7 +486,7 @@ def test_restart_accepts_runtime_activated_before_controller_crash(
     original_recover = first_runtime.recover
 
     def crash_after_activation(capability, expected_epoch):
-        epoch = original_recover(capability, expected_epoch)
+        original_recover(capability, expected_epoch)
         raise SystemExit("simulated controller crash after runtime activation")
 
     monkeypatch.setattr(first_runtime, "recover", crash_after_activation)
@@ -678,7 +678,7 @@ def test_restart_repairs_incident_after_crash_immediately_after_fence(
     original_prepare = fences.prepare
 
     def crash_after_fence(agent, epoch):
-        result = original_prepare(agent, epoch)
+        original_prepare(agent, epoch)
         raise SystemExit("simulated crash after durable fence write")
 
     monkeypatch.setattr(fences, "prepare", crash_after_fence)
@@ -882,7 +882,7 @@ def test_restart_repairs_incident_after_crash_after_runtime_containment_before_i
     original_contain = managed.containment.contain
 
     def contain_then_crash():
-        report = original_contain()
+        original_contain()
         raise SystemExit("simulated crash after runtime and external containment")
 
     managed.containment.contain = contain_then_crash

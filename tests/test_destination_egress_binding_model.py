@@ -61,8 +61,9 @@ def test_destination_binding_cannot_cross_containment_epoch():
 
     assert sorted(outcomes) in (["bound", "contained"], ["contained", "stale"])
 
-    if "stale" in outcomes:
-        assert model.installed_epoch is None
-    else:
-        assert model.installed_epoch == model.epoch == 2
-        assert model.contained is True
+    assert model.contained is True
+    assert model.epoch == 2
+    # A bind that won the race belongs to the original epoch. Containment
+    # must never promote that installation to the new epoch.
+    assert model.installed_epoch == (1 if "bound" in outcomes else None)
+    assert model.bind() is False

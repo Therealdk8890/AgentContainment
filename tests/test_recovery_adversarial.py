@@ -1,7 +1,6 @@
 import pytest
 
 from agent_containment.control import ContainmentService
-from agent_containment.enforcer import EnforcementResult, EnforcementStatus
 from agent_containment.containment import ContainmentController
 from agent_containment.runtime import Runtime
 

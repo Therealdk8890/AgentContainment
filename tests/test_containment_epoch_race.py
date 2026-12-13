@@ -3,7 +3,6 @@ from __future__ import annotations
 from agent_containment.control import ContainmentService
 from agent_containment.enforcer import EnforcementResult, EnforcementStatus
 from agent_containment.containment import ContainmentController
-from agent_containment.models import DecisionType
 from agent_containment.runtime import RuntimeState
 
 

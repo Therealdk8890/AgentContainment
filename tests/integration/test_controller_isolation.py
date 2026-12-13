@@ -1,5 +1,3 @@
-import ctypes
-import errno
 import os
 import signal
 import socket
