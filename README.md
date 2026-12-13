@@ -12,6 +12,23 @@ AgentContainment is the runtime enforcement layer. [WarrantKit](https://github.c
 [![Python](https://img.shields.io/pypi/pyversions/agentcontainment?label=Python)](https://pypi.org/project/agentcontainment/)
 [![License](https://img.shields.io/github/license/Therealdk8890/AgentContainment)](https://github.com/Therealdk8890/AgentContainment/blob/main/LICENSE)
 
+## Try two policies locally
+
+Use Python 3.11+ in a fresh environment. The [demo](examples/policy_preset_demo.py)
+uses temporary files and needs no privileged host setup.
+
+```bash
+git clone https://github.com/Therealdk8890/AgentContainment.git
+cd AgentContainment
+python -m pip install .
+python examples/policy_preset_demo.py --preset read-only
+python examples/policy_preset_demo.py --preset scoped-report
+```
+
+Both runs should allow reading the fixture and deny overwriting it. Only
+`scoped-report` should allow writing a separate report. This tests decisions
+at the action gateway. For host isolation, review the separate
+[Linux host-boundary proof](#reproduce-the-host-boundary-proof).
 
 ## Open-source enforcement; NobodySystems enterprise operations
 
