@@ -311,4 +311,9 @@ class UnixControlServer:
 
     @staticmethod
     def _send(conn: socket.socket, response: dict[str, Any]) -> None:
-        conn.sendall((json.dumps(response, sort_keys=True) + "\n").encode("utf-8"))
+        try:
+            conn.sendall((json.dumps(response, sort_keys=True) + "\n").encode("utf-8"))
+        except (BrokenPipeError, ConnectionResetError):
+            # The client disconnected before reading its one response.
+            # Never retry a command that may already have taken effect.
+            return

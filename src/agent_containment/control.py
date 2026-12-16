@@ -7,7 +7,6 @@ import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import RLock
-from time import time
 from typing import Callable
 
 from .audit import AuditLog
@@ -18,7 +17,7 @@ from .models import Action, Decision, DecisionType
 from .policy import PolicyEngine
 from .runtime import Runtime, RuntimeState
 from .runtime_fence import RuntimeFenceRegistry
-from .review import ReviewRequest, ReviewState
+from .review import ReviewRequest
 from .verification_signal import VerificationSignal, decision_from_verification
 
 
@@ -357,14 +356,7 @@ class ContainmentService:
                 trace_id=signal.trace_id, run_id=signal.run_id,
                 action_id=action.action_id, policy_decision_id=action.action_id,
                 reason=decision.reason,
-                attributes={"disposition": signal.disposition,
-                            "report_fingerprint": signal.report_fingerprint,
-                            "policy_fingerprint": signal.policy_fingerprint,
-                            "blocking_claim_ids": list(signal.blocking_claim_ids),
-                            "review_claim_ids": list(signal.review_claim_ids),
-                            "supported_claim_count": signal.supported_claim_count,
-                            "total_claim_count": signal.total_claim_count,
-                            "signal_version": signal.version},
+                attributes=signal.event_attributes(),
             )
             return decision
 
@@ -384,28 +376,22 @@ class ContainmentService:
             trace_id=signal.trace_id, run_id=signal.run_id,
             action_id=action.action_id, policy_decision_id=action.action_id,
             reason=decision.reason,
-            attributes={"disposition": signal.disposition,
-                        "report_fingerprint": signal.report_fingerprint,
-                        "policy_fingerprint": signal.policy_fingerprint,
-                        "blocking_claim_ids": list(signal.blocking_claim_ids),
-                        "review_claim_ids": list(signal.review_claim_ids),
-                        "supported_claim_count": signal.supported_claim_count,
-                        "total_claim_count": signal.total_claim_count,
-                        "signal_version": signal.version,
-                        "base_decision": base.decision.value},
+            attributes={**signal.event_attributes(), "base_decision": base.decision.value},
         )
 
         if base.decision is DecisionType.ALLOW and decision.decision is DecisionType.HALT:
             self.contain(action.agent_id)
         elif base.decision is DecisionType.ALLOW and decision.decision is DecisionType.PAUSE:
-            review_id = self._create_review(action)
+            with self._lock:
+                request = ReviewRequest.pending(action.agent_id, action.action_id, self.review_timeout_seconds)
+                self._reviews[request.review_id] = request
             self._emit_event(
                 "review_requested",
                 agent_id=action.agent_id,
                 action_id=action.action_id,
                 policy_decision_id=action.action_id,
                 reason="claim verification requires human review",
-                attributes={"review_id": review_id, "deadline": self._reviews[review_id].deadline},
+                attributes={"review_id": request.review_id, "deadline": request.deadline},
             )
         return decision
 
@@ -415,36 +401,15 @@ class ContainmentService:
                 request = self._reviews[review_id]
             except KeyError as exc:
                 raise KeyError(f"unknown review: {review_id}") from exc
-            state = request.current_state()
-            if state is not request.state:
-                request = ReviewRequest(
-                    review_id=request.review_id,
-                    agent_id=request.agent_id,
-                    action_id=request.action_id,
-                    requested_at=request.requested_at,
-                    deadline=request.deadline,
-                    state=state,
-                )
-                self._reviews[review_id] = request
+            request = request.refreshed()
+            self._reviews[review_id] = request
             return request
 
     def approve_review(self, review_id: str) -> Decision:
         """Approve one pending action through the controller boundary."""
         with self._lock:
             request = self.review(review_id)
-            if request.state is ReviewState.EXPIRED:
-                raise RuntimeError("review has expired; request a new review")
-            if request.state is not ReviewState.PENDING:
-                raise RuntimeError(f"review is not pending: {request.state.value}")
-            approved = ReviewRequest(
-                review_id=request.review_id,
-                agent_id=request.agent_id,
-                action_id=request.action_id,
-                requested_at=request.requested_at,
-                deadline=request.deadline,
-                state=ReviewState.APPROVED,
-            )
-            self._reviews[review_id] = approved
+            self._reviews[review_id] = request.approved()
             self._emit_event(
                 "review_approved",
                 agent_id=request.agent_id,
@@ -459,17 +424,7 @@ class ContainmentService:
         """Fail closed by escalating a pending or expired review to containment."""
         with self._lock:
             request = self.review(review_id)
-            if request.state is ReviewState.APPROVED:
-                raise RuntimeError("approved review cannot be escalated")
-            escalated = ReviewRequest(
-                review_id=request.review_id,
-                agent_id=request.agent_id,
-                action_id=request.action_id,
-                requested_at=request.requested_at,
-                deadline=request.deadline,
-                state=ReviewState.ESCALATED,
-            )
-            self._reviews[review_id] = escalated
+            self._reviews[review_id] = request.escalated()
             self._emit_event(
                 "review_escalated",
                 agent_id=request.agent_id,
@@ -480,19 +435,6 @@ class ContainmentService:
             )
             self.contain(request.agent_id)
             return Decision(request.action_id, DecisionType.HALT, "review escalated to containment")
-
-    def _create_review(self, action: Action) -> str:
-        review_id = f"{action.agent_id}:review:{secrets.token_hex(8)}"
-        now = time()
-        request = ReviewRequest(
-            review_id=review_id,
-            agent_id=action.agent_id,
-            action_id=action.action_id,
-            requested_at=now,
-            deadline=now + self.review_timeout_seconds,
-        )
-        self._reviews[review_id] = request
-        return review_id
 
     def unregister(self, agent_id: str) -> None:
         with self._lock:

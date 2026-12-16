@@ -303,6 +303,13 @@ def test_transport_returns_clean_timeout_for_stalled_peer(tmp_path):
         server_sock.close()
 
 
+def test_disconnected_peer_does_not_crash_response_writer():
+    server, client = socket.socketpair()
+    with server:
+        client.close()
+        UnixControlServer._send(server, {"ok": False, "error": "empty_request"})
+
+
 def test_slow_local_client_does_not_block_control_requests(tmp_path, monkeypatch):
     """A stalled connection must not serialize the controller accept loop."""
     path = tmp_path / "controller.sock"
