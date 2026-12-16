@@ -1,19 +1,12 @@
-# AgentContainment and NobodySystems: evaluation and commercial boundary
+# Evaluating AgentContainment with NobodySystems
 
-## What belongs in which layer?
-
-| Product | Responsibility | Demonstrated scope | Not established |
-|---|---|---|---|
-| **AgentContainment** (this Apache-2.0 engine) | **Enforcement** | Controller-owned leases, local policy/containment lifecycle, Linux cgroup-v2/eBPF opt-in privileged proof, structured adversarial evidence | Universal isolation, protection from a compromised controller/host, or fleet-wide enterprise operations |
-| [WarrantKit](https://github.com/Therealdk8890/WarrantKit) (Apache-2.0) | **Authority** | Signed runtime-scoped Warrants; epoch invalidation; protected adapter/gateway proof | Prevention of side effects that bypass the gateway |
-| [DProvenanceKit](https://github.com/Therealdk8890/DProvenanceKit) (Apache-2.0) | **Evidence** | Instrumented decision-path traces, regression gating and offline-verifiable attestations | Correctness of every event or any permission to execute |
-| **NobodySystems** (separate proprietary private alpha) | **Operational/control plane** | Constrained local controller, bounded guarded tools, operator interfaces, and separately executed evidence verifier | Production hostile-agent sandbox, general fleet management, enterprise SLA, or shipped hosted control plane |
-
-**NobodySystems** is where organizational policy lifecycle/distribution, cross-engine evidence correlation, fleet operations, enterprise access/tenancy, deployment management, and commercial guarantees are intended to live. The current private-alpha package does **not** deliver those capabilities as production-ready services. Its operational layer must never move containment authority into the agent or weaken independent offline verification.
+AgentContainment controls execution leases and host enforcement. You can run the public examples
+without a commercial service. The [shared guide to the four projects](https://github.com/Therealdk8890/DProvenanceKit/blob/main/docs/NOBODYSYSTEMS.md)
+describes licensing, responsibilities and the limits of the private alpha.
 
 ## Reproduce this engine's boundary first
 
-Start from the documented [development installation](../README.md#development-install) on an **isolated Linux host**. The following privileged commands require root or suitable delegated cgroup/eBPF privileges and must not be run against production workloads:
+Start from the documented [development installation](OPERATIONS.md#development-install) on an **isolated Linux host**. The following privileged commands require root or suitable delegated cgroup/eBPF privileges and must not be run against production workloads:
 
 ```bash
 bash scripts/build_ebpf.sh

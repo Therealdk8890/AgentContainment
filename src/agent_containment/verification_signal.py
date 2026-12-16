@@ -40,6 +40,19 @@ class VerificationSignal:
             if value is not None and (not isinstance(value, str) or not value):
                 raise ValueError(f"{name} must be non-empty when provided")
 
+    def event_attributes(self) -> dict[str, object]:
+        """Return a fresh copy for the controller's verification event."""
+        return {
+            "disposition": self.disposition,
+            "report_fingerprint": self.report_fingerprint,
+            "policy_fingerprint": self.policy_fingerprint,
+            "blocking_claim_ids": list(self.blocking_claim_ids),
+            "review_claim_ids": list(self.review_claim_ids),
+            "supported_claim_count": self.supported_claim_count,
+            "total_claim_count": self.total_claim_count,
+            "signal_version": self.version,
+        }
+
     @classmethod
     def from_mapping(cls, value: Mapping[str, object]) -> "VerificationSignal":
         if not isinstance(value, Mapping):
